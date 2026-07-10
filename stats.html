@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INTL Cross Country Stats Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>INTL Cross Country Stats</h1>
+    <nav class="page-nav">
+      <select id="page-select" onchange="location.href = this.value">
+        <option value="index.html">Home</option>
+        <option value="stats.html" selected>Stats</option>
+      </select>
+    </nav>
+  </header>
+
+  <main style="max-width: 800px; margin: 0 auto;">
+    <h2>Data Table Breakdown</h2>
+    
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Global Total</th>
+          <th>Practice Only</th>
+          <th>Races Only</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Distance</td>
+          <td id="global-dist">0 mi</td>
+          <td id="practice-dist">0 mi</td>
+          <td id="race-dist">0 mi</td>
+        </tr>
+        <tr>
+          <td>Total Elevation</td>
+          <td id="global-elev">0 ft</td>
+          <td id="practice-elev">0 ft</td>
+          <td id="race-elev">0 ft</td>
+        </tr>
+        <tr>
+          <td>Total Duration</td>
+          <td id="global-time">0 mins</td>
+          <td id="practice-time">0 mins</td>
+          <td id="race-time">0 mins</td>
+        </tr>
+        <tr>
+          <td>Avg. Pace</td>
+          <td id="global-pace">0:00 /mi</td>
+          <td id="practice-pace">0:00 /mi</td>
+          <td id="race-pace">0:00 /mi</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr style="border: 0; border-top: 1px solid #d6e7ea; margin: 40px 0;">
+
+    <h2>Visual Analytics</h2>
+    <div class="charts-container">
+      <div class="chart-wrapper">
+        <h3>Mileage Breakdown (Practice vs Race)</h3>
+        <canvas id="mileagePieChart"></canvas>
+      </div>
+      <div class="chart-wrapper" style="margin-top: 40px;">
+        <h3>Activity Performance Progress</h3>
+        <canvas id="performanceLineChart"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const data = JSON.parse(localStorage.getItem("xc_activities")) || [];
+
+    const practices = data.filter(a => a.tags === "Practice");
+    const races = data.filter(a => a.tags === "Race");
+
+    function getTotals(arr) {
+        let distance = 0, elevation = 0, duration = 0;
+        arr.forEach(a => {
+            distance += a.distance;
+            elevation += a.elevation;
+            duration += a.duration;
+        });
+        
+        // Calculate Pace (mins per mile)
+        let paceStr = "0:00";
+        if (distance > 0) {
+            const rawPace = duration / distance; 
+            const mins = Math.floor(rawPace);
+            const secs = Math.round((rawPace - mins) * 60);
+            paceStr = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        return { distance: distance.toFixed(1), elevation, duration, pace: paceStr };
+    }
+
+    const globalStats = getTotals(data);
+    const practiceStats = getTotals(practices);
+    const raceStats = getTotals(races);
+
+    document.getElementById('global-dist').textContent = globalStats.distance + " mi";
+    document.getElementById('practice-dist').textContent = practiceStats.distance + " mi";
+    document.getElementById('race-dist').textContent = raceStats.distance + " mi";
+
+    document.getElementById('global-elev').textContent = globalStats.elevation + " ft";
+    document.getElementById('practice-elev').textContent = practiceStats.elevation + " ft";
+    document.getElementById('race-elev').textContent = raceStats.elevation + " ft";
+
+    document.getElementById('global-time').textContent = globalStats.duration + " mins";
+    document.getElementById('practice-time').textContent = practiceStats.duration + " mins";
+    document.getElementById('race-time').textContent = raceStats.duration + " mins";
+
+    document.getElementById('global-pace').textContent = globalStats.pace + " /mi";
+    document.getElementById('practice-pace').textContent = practiceStats.pace + " /mi";
+    document.getElementById('race-pace').textContent = raceStats.pace + " /mi";
+
+   
+    const pieCtx = document.getElementById('mileagePieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Practice Mileage', 'Race Mileage'],
+            datasets: [{
+                data: [practiceStats.distance, raceStats.distance],
+                backgroundColor: ['#209FB4', '#84BD16']
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    const sortedData = [...data].sort((a,b) => new Date(a.date) - new Date(b.date));
+    const labels = sortedData.map(a => a.date);
+    const distanceDataset = sortedData.map(a => a.distance);
+    const elevationDataset = sortedData.map(a => a.elevation / 100);
+
+    const lineCtx = document.getElementById('performanceLineChart').getContext('2d');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Distance (mi)',
+                    data: distanceDataset,
+                    borderColor: '#209FB4',
+                    backgroundColor: 'transparent',
+                    tension: 0.2
+                },
+                {
+                    label: 'Elevation (ft / 100)',
+                    data: elevationDataset,
+                    borderColor: '#00B027',
+                    backgroundColor: 'transparent',
+                    borderDash: [5, 5],
+                    tension: 0.2
+                }
+            ]
+        },
+        options: { responsive: true }
+    });
+  </script>
+</body>
+</html>

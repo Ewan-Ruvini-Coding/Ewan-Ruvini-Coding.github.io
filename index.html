@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Web Project</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>INTL Cross Country</h1>
+    <nav class="page-nav">
+      <select id="page-select" onchange="location.href = this.value">
+        <option value="index.html" selected>Home</option>
+        <option value="stats.html">Stats</option>
+      </select>
+    </nav>
+  </header>
+
+
+  <main>
+
+
+    <h2>Create Activity</h2>
+
+    <div class="activity-form">
+      <div class="form-group">
+        <label for="activity-name">Name</label>
+        <input type="text" id="activity-name">
+      </div>
+
+      <div class="form-group">
+        <label for="activity-description">Description</label>
+        <input type="text" id="activity-description">
+      </div>
+
+      <div class="form-group"> 
+        <label for="activity-tags">Tags</label>
+        <select name="activity-tags" id="activity-tags">
+          <option value="Race">Race</option>
+          <option value="Practice">Practice</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="activity-duration">Duration</label>
+        <input type="number" id="activity-duration">
+      </div>
+
+      <div class="form-group">
+        <label for="activity-distance">Distance (mi)</label>
+        <input type="number" id="activity-distance">
+      </div>
+
+      <div class="form-group">
+        <label for="activity-elevation">Elevation (ft)</label>
+        <input type="number" id="activity-elevation">
+      </div>
+
+      <div class="form-group">
+        <label for="activity-date">Date</label>
+        <input type="date" id="activity-date">
+      </div>
+
+      <button onclick="submitActivity()">Submit</button>
+    </div>
+
+    <div id="activity-log"></div>
+
+  </main>
+
+</body>
+</html>
